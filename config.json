@@ -1,0 +1,53 @@
+{
+  "origins": [
+    {"iata": "SLC", "name": "Salt Lake City", "city": "Salt Lake City", "state": "UT", "lat": 40.7899, "lng": -111.9791},
+    {"iata": "PVU", "name": "Provo", "city": "Provo", "state": "UT", "lat": 40.2181, "lng": -111.7233},
+    {"iata": "LAS", "name": "Las Vegas", "city": "Las Vegas", "state": "NV", "lat": 36.0840, "lng": -115.1537},
+    {"iata": "LAX", "name": "Los Angeles", "city": "Los Angeles", "state": "CA", "lat": 33.9425, "lng": -118.4081},
+    {"iata": "SAN", "name": "San Diego", "city": "San Diego", "state": "CA", "lat": 32.7338, "lng": -117.1933},
+    {"iata": "SNA", "name": "Santa Ana", "city": "Santa Ana", "state": "CA", "lat": 33.6757, "lng": -117.8682},
+    {"iata": "LGB", "name": "Long Beach", "city": "Long Beach", "state": "CA", "lat": 33.8177, "lng": -118.1516},
+    {"iata": "BUR", "name": "Burbank", "city": "Burbank", "state": "CA", "lat": 34.2006, "lng": -118.3587}
+  ],
+  "date_ranges": [
+    {"name": "MLK Weekend", "start": "2026-01-16", "end": "2026-01-20"},
+    {"name": "Spring Term", "start": "2026-04-27", "end": "2026-06-18"},
+    {"name": "Summer Term", "start": "2026-06-22", "end": "2026-08-13"},
+    {"name": "Summer-Fall Gap", "start": "2026-08-22", "end": "2026-09-01"},
+    {"name": "Labor Day", "start": "2026-09-04", "end": "2026-09-08"},
+    {"name": "Christmas Break", "start": "2026-12-12", "end": "2026-12-22"}
+  ],
+  "trip_lengths": {
+    "short_breaks": [3, 4],
+    "summer_short": [3, 4, 5],
+    "summer_all": [3, 4, 5, 7, 10, 14],
+    "long_international": [7, 10, 14]
+  },
+  "filters": {
+    "min_distance_miles": 500,
+    "distance_exception_states": ["AK", "HI", "PR"],
+    "max_stops": 1,
+    "price_thresholds": {
+      "US": 100,
+      "AK_HI_PR": 500,
+      "EU_SA": 600,
+      "OTHER": 700
+    }
+  },
+  "rate_limits": {
+    "monthly_limit": 300,
+    "daily_limit": 10
+  },
+  "api": {
+    "results_per_request": 50,
+    "min_delay_seconds": 2
+  },
+  "email": {
+    "smtp_host": "smtp.gmail.com",
+    "smtp_port": 587
+  },
+  "scan": {
+    "max_deals_per_notification": 10
+  }
+}
+
