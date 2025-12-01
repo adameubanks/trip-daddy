@@ -12,8 +12,7 @@ async def scan_and_notify():
     service = ScanService()
     result = service.scan()
     
-    rate_limiter = RateLimiter()
-    rate_stats = rate_limiter.get_stats()
+    rate_stats = result.get("rate_limits", {})
     
     if not result["new_deals"]:
         return {
@@ -31,8 +30,13 @@ async def scan_and_notify():
     max_deals = config["scan"]["max_deals_per_notification"]
     deals_to_send = deals[:max_deals]
     
+    scan_stats = {
+        "requests_made": result.get("requests_made", 0),
+        "total_combinations": result.get("total_combinations", 0)
+    }
+    
     email_client = EmailClient()
-    email_sent = email_client.send_deals_email(deals_to_send, rate_stats)
+    email_sent = email_client.send_deals_email(deals_to_send, rate_stats, scan_stats)
     
     return {
         "status": "success",

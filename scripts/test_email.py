@@ -70,9 +70,13 @@ test_deals = [
 
 rate_limiter = RateLimiter()
 rate_stats = rate_limiter.get_stats()
+scan_stats = {
+    "requests_made": 10,
+    "total_combinations": 112
+}
 
 try:
-    success = email_client.send_deals_email(test_deals, rate_stats)
+    success = email_client.send_deals_email(test_deals, rate_stats, scan_stats)
     if success:
         print("✅ Test email sent successfully!")
         print("Check your inbox (and spam folder)")

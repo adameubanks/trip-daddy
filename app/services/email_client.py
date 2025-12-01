@@ -46,7 +46,7 @@ class EmailClient:
         import random
         return random.choice(closings)
 
-    def send_deals_email(self, deals, rate_limiter_stats=None):
+    def send_deals_email(self, deals, rate_limiter_stats=None, scan_stats=None):
         if not self.smtp_user or not self.smtp_password or not self.to_email:
             print("Email not configured - missing credentials")
             return False
@@ -64,12 +64,24 @@ class EmailClient:
         <p><strong>{greeting}</strong></p>
         """]
 
-        if rate_limiter_stats:
-            monthly_remaining = rate_limiter_stats.get("monthly_remaining", 0)
-            daily_remaining = rate_limiter_stats.get("daily_remaining", 0)
+        if rate_limiter_stats or scan_stats:
+            monthly_remaining = rate_limiter_stats.get("monthly_remaining", 0) if rate_limiter_stats else 0
+            daily_remaining = rate_limiter_stats.get("daily_remaining", 0) if rate_limiter_stats else 0
+            
+            scan_percentage = ""
+            if scan_stats:
+                requests_made = scan_stats.get("requests_made", 0)
+                total_combinations = scan_stats.get("total_combinations", 0)
+                if total_combinations > 0:
+                    percentage = (requests_made / total_combinations) * 100
+                    scan_percentage = f"""
+                <p style="margin: 5px 0;">This scan: <strong>{requests_made}/{total_combinations}</strong> combinations scanned (<strong>{percentage:.1f}%</strong>)</p>
+                """
+            
             html_parts.append(f"""
             <div style="background-color: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
                 <p style="margin: 5px 0;"><strong>📊 Scan Status:</strong></p>
+                {scan_percentage}
                 <p style="margin: 5px 0;">Monthly scans remaining: <strong>{monthly_remaining}</strong></p>
                 <p style="margin: 5px 0;">Daily scans remaining: <strong>{daily_remaining}</strong></p>
             </div>

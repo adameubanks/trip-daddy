@@ -191,10 +191,13 @@ class ScanService:
         else:
             print(f"📊 Scan complete: {total_requests} requests made ({total_combinations} total combinations)")
         
+        rate_stats = self.kiwi.rate_limiter.get_stats()
+        
         return {
             "deals_found": len(deals),
             "new_deals": deals,
             "requests_made": total_requests,
             "skipped_requests": skipped_requests,
-            "total_combinations": total_combinations
+            "total_combinations": total_combinations,
+            "rate_limits": rate_stats
         }
