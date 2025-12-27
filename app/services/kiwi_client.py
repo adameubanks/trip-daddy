@@ -18,6 +18,8 @@ class KiwiClient:
         self.rate_limiter = RateLimiter()
         self.min_delay_seconds = api_config.get("min_delay_seconds", 2)
         self.results_per_request = api_config.get("results_per_request", 20)
+        self.last_quota_remaining = None
+        self.last_quota_limit = None
 
     def _get_outbound_days(self, start_date: date, end_date: date):
         days = set()
@@ -39,6 +41,7 @@ class KiwiClient:
     ):
         can_request, message = self.rate_limiter.can_make_request()
         if not can_request:
+            print(f"  ⚠️  Local rate limit: {message}")
             return []
 
         source = f"Airport:{fly_from}"
@@ -88,14 +91,39 @@ class KiwiClient:
             params["priceEnd"] = str(int(max_price))
 
         try:
-            time.sleep(self.min_delay_seconds)
+            time.sleep(0.5)
             response = requests.get(
                 f"{self.BASE_URL}/round-trip",
                 headers=self.headers,
                 params=params,
                 timeout=30
             )
+            
+            quota_remaining = response.headers.get("x-ratelimit-requests-remaining") or response.headers.get("X-RateLimit-Requests-Remaining")
+            quota_limit = response.headers.get("x-ratelimit-requests-limit") or response.headers.get("X-RateLimit-Requests-Limit")
+            
+            if response.status_code == 429:
+                print(f"  ❌ API Quota Exceeded (429) - Monthly quota reached. Stopping scan.")
+                if quota_remaining and quota_limit:
+                    print(f"  📊 Actual API Quota: {quota_remaining}/{quota_limit} remaining")
+                    try:
+                        self.rate_limiter._counts["month"] = int(quota_limit) - int(quota_remaining)
+                    except:
+                        pass
+                return []
+            
             response.raise_for_status()
+            
+            if quota_remaining and quota_limit:
+                try:
+                    remaining = int(quota_remaining)
+                    limit = int(quota_limit)
+                    self.last_quota_remaining = remaining
+                    self.last_quota_limit = limit
+                    if remaining < 50:
+                        print(f"  ⚠️  API Quota: {remaining}/{limit} remaining (low!)")
+                except:
+                    pass
             
             self.rate_limiter.record_request()
             
@@ -103,11 +131,12 @@ class KiwiClient:
             if isinstance(data, dict):
                 return data.get("data", []) or data.get("results", []) or []
             return data if isinstance(data, list) else []
+        except requests.exceptions.HTTPError as e:
+            if e.response and e.response.status_code == 429:
+                print(f"  ❌ API Quota Exceeded (429) - Monthly quota reached. Stopping scan.")
+                return []
+            print(f"  ❌ API Error ({e.response.status_code if e.response else 'unknown'}): {e}")
+            return []
         except requests.exceptions.RequestException as e:
-            print(f"RapidAPI Kiwi error: {e}")
-            if hasattr(e, 'response') and e.response is not None:
-                try:
-                    print(f"Response: {e.response.text}")
-                except:
-                    pass
+            print(f"  ❌ Request Error: {e}")
             return []
